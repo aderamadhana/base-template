@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MY TEMPLATE</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Font Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --text: #0f172a;
+      --brand: #111827;
+      --shadow: 0 6px 24px rgba(16,24,40,.06), 0 2px 8px rgba(16,24,40,.04);
+      --submenu-max: 500px;
+      --active-bg: #1118270d; --active-fg:#111827;
+      --content-top-extra: 20px;   /* turunin konten dari header */
+      --content-right-extra: 56px;
+      /* NEW: ukuran header & sidebar (desktop) */
+      --header-h: 56px;
+      --sidebar-w: 270px;
+    }
+    body{ font-family:'Poppins',sans-serif; background:var(--bg); color:var(--text); }
+
+    /* Topbar -> FIXED */
+    .topbar{
+      position: fixed; top:0; left:0; right:0;
+      z-index:1030; background:#fff;
+      border-bottom:1px solid rgba(15,23,42,.06);
+    }
+
+    /* Sidebar (desktop) */
+    .sidebar{
+      width:var(--sidebar-w); background:var(--card);
+      border-right:1px solid rgba(15,23,42,.06); box-shadow:var(--shadow);
+      display:flex; flex-direction:column;
+    }
+    /* FIXED hanya saat >= lg */
+    
+    @media (min-width: 992px){
+      .sidebar{
+        position: fixed;
+        top: var(--header-h);
+        left: 0;
+        height: calc(100vh - var(--header-h));
+        overflow-y: auto;
+      }
+    }
+
+    .sidebar .brand{ font-weight:700; letter-spacing:.5px; }
+    .nav-section{ color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.12em; margin:1rem 0 .5rem; }
+
+    .nav-link{
+      border-radius:6px; color:#111827; font-weight:500;
+      display:flex; align-items:center; gap:.75rem; padding:.65rem .9rem; user-select:none;
+    }
+    .nav-link:hover{ background:#f3f4f6; }
+    .nav-link.active{ background:#111827; color:#fff; }
+
+    /* Toggle button (no href) */
+    .submenu-toggle{
+      width:100%; background:transparent; border:0; text-align:left;
+      padding:.65rem .9rem; border-radius:6px; color:#111827; font-weight:500;
+      display:flex; align-items:center; gap:.75rem; cursor:pointer;
+    }
+    .submenu-toggle:hover{ background:#f3f4f6; }
+    .submenu-toggle:focus{ outline:2px solid #e5e7eb; }
+    .submenu-toggle .arrow{ margin-left:auto; transition:transform .25s ease; opacity:.8; }
+
+    .has-submenu{ display:block; }
+    .has-submenu > .submenu{
+      display:block; max-height:0; overflow:hidden; opacity:0; transform:translateY(-4px);
+      background:#f9fafb; margin-top:.2rem; padding-left:1.5rem;
+      transition:max-height .35s ease, opacity .25s ease, transform .25s ease;
+      border-left:2px solid #e5e7eb;
+    }
+    .has-submenu.is-open > .submenu{ max-height:var(--submenu-max); opacity:1; transform:translateY(0); }
+    .has-submenu.is-open > .submenu-toggle .arrow{ transform:rotate(180deg); }
+    .has-submenu.is-open > .submenu-toggle{ background:#f3f4f6; }
+
+    .submenu .nav-link{ padding:.5rem .9rem; color:#374151; }
+    .submenu .nav-link:hover{ background:#e5e7eb; }
+    .submenu .nav-link.active{ background:var(--active-bg); color:var(--active-fg); font-weight:600; }
+
+    /* Main area */
+    .page{
+      margin: 0 auto;           /* beneran center */
+      padding: 24px;            /* cukup padding saja */
+    }
+    .time-display{ font-variant-numeric:tabular-nums; font-feature-settings:"tnum"; font-size:clamp(42px,6.2vw,72px); font-weight:700; letter-spacing:.04em; }
+    .pill{ display:inline-flex; align-items:center; gap:.5rem; padding:.4rem .7rem; border-radius:999px; background:#f3f4f6; color:#111827; font-weight:600; font-size:.875rem; }
+    .pill-danger{ background:#fee2e2; color:#991b1b; }
+    .btn-solid{ background-color:var(--brand); color:#fff; padding:.9rem 1.25rem; border-radius:6px; font-weight:700; border:none; }
+    .btn-solid:hover{ background:#1f2937; }
+    .timeline{ display:flex; flex-direction:column; gap:1rem; }
+    .timeline-item{ display:flex; gap:.9rem; align-items:flex-start; }
+    .dot{ width:10px; height:10px; border-radius:50%; background:#94a3b8; margin-top:.4rem; }
+    .muted{ color:var(--muted); }
+
+    html, body { height: 100%; }
+
+    .page-wrap{
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #f6f7fb;
+    }
+
+    /* dorong konten di bawah header fixed */
+    .page-main{
+      flex: 1 1 auto;
+      padding-top: calc(var(--header-h) + var(--content-top-extra)) !important;
+    }
+
+    /* offset konten agar tidak ketutup sidebar fixed (desktop) */
+    @media (min-width: 992px){
+      .content-offset{
+        margin-left: var(--sidebar-w) !important;
+        padding-right: var(--content-right-extra) !important;
+        /* opsional: tambah sedikit padding kiri biar lega */
+        padding-left: 40px !important;
+      }
+    }
+
+    /* footer gaya seperti header, end of page */
+    .site-footer{
+      background: #fff;
+      border-top: 1px solid rgba(15,23,42,.06);
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 991.98px){
+      .sidebar{ width:100%; box-shadow:none; }
+    }
+  </style>
+</head>
+<body class="page-wrap">
+
+  <!-- Topbar (fixed) -->
+  <nav class="topbar py-2">
+    <div class="container-fluid px-3">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-outline-dark d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#offcanvasSidebar" aria-label="Toggle menu">
+            <i class="bi bi-list"></i>
+          </button>
+          <span class="fw-bold">MY TEMPLATE</span>
+        </div>
+        <!-- Profil dropdown -->
+        <div class="dropdown">
+          <button class="btn d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="https://i.pravatar.cc/40?img=3" class="rounded-circle border" width="40" height="40" alt="avatar">
+            <span class="d-none d-sm-inline fw-medium">ADE RAMADHANA PRATAMA</span>
+            <i class="bi bi-caret-down-fill small"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li class="px-3 py-2">
+              <div class="fw-semibold">ADE RAMADHANA PRATAMA</div>
+              <div class="text-secondary small">Pegawai</div>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profil</a></li>
+            <li>
+              <form action="/logout" method="post" class="px-2 my-1">
+                <button type="submit" class="btn btn-dark w-100">
+                  <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-main">
+    <div class="d-flex">
+      <!-- Sidebar (fixed on desktop) -->
+      <aside class="sidebar d-none d-lg-flex p-3">
+        <div class="d-flex flex-column w-100">
+
+          <div class="nav-section">Home</div>
+          <a class="nav-link" href="#"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+          <div class="has-submenu">
+            <button class="submenu-toggle" type="button" aria-expanded="false" aria-controls="sm_pengajuan">
+              <i class="bi bi-send-check"></i> Menu
+              <span class="arrow"><i class="bi bi-caret-down-fill"></i></span>
+            </button>
+            <div class="submenu" id="sm_pengajuan">
+              <a class="nav-link" href="#">Sub Menu</a>
+              <a class="nav-link" href="#">Sub Menu</a>
+              <a class="nav-link" href="#">Sub Menu</a>
+            </div>
+          </div>
+
+          <div class="has-submenu is-open">
+            <button class="submenu-toggle" type="button" aria-expanded="true" aria-controls="sm_attendance">
+              <i class="bi bi-fingerprint"></i> Menu
+              <span class="arrow"><i class="bi bi-caret-down-fill"></i></span>
+            </button>
+            <div class="submenu" id="sm_attendance">
+              <a class="nav-link" href="#">Sub Menu</a>
+              <a class="nav-link active" href="#" aria-current="page">Sub Menu</a>
+              <a class="nav-link" href="#">Sub Menu</a>
+            </div>
+          </div>
+
+          <a class="nav-link" href="#"><i class="bi bi-life-preserver"></i> Menu</a>
+
+          <div class="nav-section">Laporan</div>
+          <a class="nav-link" href="#"><i class="bi bi-speedometer2"></i> Sub Menu</a>
+          <a class="nav-link" href="#"><i class="bi bi-journal-check"></i> Sub Menu</a>
+          <a class="nav-link" href="#"><i class="bi bi-card-checklist"></i> Sub Menu</a>
+        </div>
+      </aside>
+
+      <!-- Offcanvas (mobile) -->
+      <div class="offcanvas offcanvas-start" id="offcanvasSidebar" aria-labelledby="offcanvasSidebarLabel">
+        <div class="offcanvas-header">
+          <h5 class="offcanvas-title" id="offcanvasSidebarLabel">Menu</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+        </div>
+        <div class="offcanvas-body">
+          <div class="nav-section">Home</div>
+          <a class="nav-link" href="#"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+
+          <div class="has-submenu">
+            <button class="submenu-toggle" type="button" aria-expanded="false" aria-controls="sm_pengajuan_m">
+              <i class="bi bi-send-check"></i> Menu
+              <span class="arrow"><i class="bi bi-caret-down-fill"></i></span>
+            </button>
+            <div class="submenu" id="sm_pengajuan_m">
+              <a class="nav-link" href="#">Sub Menu</a>
+              <a class="nav-link" href="#">Sub Menu</a>
+              <a class="nav-link" href="#">Sub Menu</a>
+            </div>
+          </div>
+
+          <div class="has-submenu is-open">
+            <button class="submenu-toggle" type="button" aria-expanded="true" aria-controls="sm_attendance_m">
+              <i class="bi bi-fingerprint"></i> Menu
+              <span class="arrow"><i class="bi bi-caret-down-fill"></i></span>
+            </button>
+            <div class="submenu" id="sm_attendance_m">
+              <a class="nav-link" href="#">Sub Menu</a>
+              <a class="nav-link active" href="#" aria-current="page">Sub Menu</a>
+              <a class="nav-link" href="#">Sub Menu</a>
+            </div>
+          </div>
+
+          <a class="nav-link" href="#"><i class="bi bi-life-preserver"></i> Menu</a>
+
+          <div class="nav-section">Sub Menu</div>
+          <a class="nav-link" href="#"><i class="bi bi-speedometer2"></i> Sub Menu</a>
+          <a class="nav-link" href="#"><i class="bi bi-journal-check"></i> Sub Menu</a>
+          <a class="nav-link" href="#"><i class="bi bi-card-checklist"></i> Sub Menu</a>
+        </div>
+      </div>
+
+      <!-- Main (offset dari sidebar di desktop) -->
+      <main class="flex-grow-1 page content-offset">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+          <div>
+            <h3 class="mb-1">Absensi Kehadiran</h3>
+            <div class="text-secondary">Kamis, 14 Agustus 2025</div>
+          </div>
+          <div class="pill"><i class="bi bi-geo-alt"></i> Kantor Malang</div>
+        </div>
+
+        <!-- Konten contoh (banyak agar bisa scroll) -->
+        <div class="row g-4">
+          <div class="col-12 col-xl-8">
+            <div class="card p-4 p-md-5 shadow-sm">
+              <div class="time-display text-center" id="clock">09.29.20</div>
+              <div class="d-flex flex-wrap justify-content-center gap-2 my-3">
+                <span class="pill pill-danger"><i class="bi bi-shield-x"></i> Izin lokasi ditolak</span>
+              </div>
+              <div class="d-grid d-sm-flex justify-content-center gap-3 mt-3">
+                <button class="btn btn-solid" id="btnClockIn"><i class="bi bi-box-arrow-in-right me-2"></i>Clock In</button>
+                <button class="btn btn-outline-dark" id="btnClockOut"><i class="bi bi-box-arrow-right me-2"></i>Clock Out</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-xl-4">
+            <div class="card p-4 shadow-sm">
+              <h6 class="mb-3"><i class="bi bi-clock-history me-2"></i>Riwayat Hari Ini</h6>
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="dot"></div>
+                  <div><strong>Clock In</strong><br><span class="muted">Belum ada data</span></div>
+                </div>
+                <div class="timeline-item">
+                  <div class="dot"></div>
+                  <div><strong>Clock Out</strong><br><span class="muted">Menunggu clock out</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- duplikasi blok supaya terlihat efek scroll -->
+        <div style="height:1200px"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container-fluid px-3 py-2 text-center small text-secondary">
+      © 2025 Ade Ramadhana Pratama. Semua Hak Cipta Dilindungi.
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function tick(){
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2,'0');
+      const m = String(now.getMinutes()).padStart(2,'0');
+      const s = String(now.getSeconds()).padStart(2,'0');
+      const el = document.getElementById('clock');
+      if(el) el.textContent = `${h}.${m}.${s}`;
+    }
+    setInterval(tick,1000); tick();
+
+    // Toggle submenu on click (no href)
+    function initSubmenus(root){
+      root.querySelectorAll('.has-submenu').forEach(container=>{
+        const btn = container.querySelector('.submenu-toggle');
+        if(!btn) return;
+        btn.addEventListener('click', ()=>{
+          const open = container.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      });
+    }
+    initSubmenus(document);
+  </script>
+</body>
+</html>
